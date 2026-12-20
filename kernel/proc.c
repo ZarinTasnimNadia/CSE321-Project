@@ -703,12 +703,39 @@ procdump(void)
 }
 
 // ================= MEMBER 1: procinfo =================
+
 int
 procinfo(int pid)
 {
+  if (pid <= 0)
+    return -1;
+
+  struct proc *p;
+  static char *states[] = {
+    [UNUSED]   "UNUSED",
+    [USED]     "USED",
+    [SLEEPING] "SLEEPING",
+    [RUNNABLE] "RUNNABLE",
+    [RUNNING]  "RUNNING",
+    [ZOMBIE]   "ZOMBIE"
+  };
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED && p->pid == pid) {
+      char *state = (p->state >= 0 && p->state < NELEM(states) && states[p->state])
+                    ? states[p->state] : "???";
+      printk("Process ID   : %d\n", p->pid);
+      printk("Process Name : %s\n", p->name);
+      printk("Process State: %s\n", state);
+      printk("Memory Size  : %ld bytes\n", p->sz);
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
   return -1;
 }
-
 
 // ================= MEMBER 2: procfilter =================
 int
