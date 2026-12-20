@@ -711,18 +711,59 @@ procinfo(int pid)
 
 
 // ================= MEMBER 2: procfilter =================
+// Names of the process states, in the same order as enum procstate.
+static char *pms_states[] = {
+  "UNUSED", "USED", "SLEEPING", "RUNNABLE", "RUNNING", "ZOMBIE"
+};
+
+// Print every process that is in the given state.
+// Returns how many were found, or -1 if the state is not valid.
 int
 procfilter(int state)
 {
-  return -1;
+  struct proc *p;
+  int count = 0;
+  int i;
+
+  if (state < USED || state > ZOMBIE)
+    return -1;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state == state) {
+      if (count == 0)
+        printk("PID\tSTATE       NAME\n");
+      printk("%d\t%s", p->pid, pms_states[p->state]);
+      // pad the state name with spaces so the NAME column lines up
+      for (i = strlen(pms_states[p->state]); i < 12; i++)
+        printk(" ");
+      printk("%s\n", p->name);
+      count++;
+    }
+    release(&p->lock);
+  }
+
+  return count;
 }
 
 
 // ================= MEMBER 2: proccount =================
+// Count every process slot that is not UNUSED.
+// Returns the count; it does not print anything.
 int
 proccount(void)
 {
-  return 0;
+  struct proc *p;
+  int count = 0;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED)
+      count++;
+    release(&p->lock);
+  }
+
+  return count;
 }
 
 
