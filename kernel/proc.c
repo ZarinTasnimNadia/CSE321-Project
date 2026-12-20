@@ -701,3 +701,33 @@ procdump(void)
     printk("\n");
   }
 }
+
+// ================= MEMBER 1: procinfo =================
+int
+procinfo(int pid)
+{
+  return -1;
+}
+
+
+// ================= MEMBER 2: procfilter =================
+int
+procfilter(int state)
+{
+  return -1;
+}
+
+
+// ================= MEMBER 2: proccount =================
+int
+proccount(void)
+{
+  return 0;
+}
+
+
+// ================= MEMBER 3: procstat =================
+void
+procstat(void)
+{
+}
