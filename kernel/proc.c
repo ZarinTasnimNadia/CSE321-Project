@@ -798,4 +798,37 @@ proccount(void)
 void
 procstat(void)
 {
+   struct proc *p;
+  int unused = 0;
+  int used = 0;
+  int sleeping = 0;
+  int runnable = 0;
+  int running = 0;
+  int zombie = 0;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state == UNUSED)
+      unused++;
+    else if (p->state == USED)
+      used++;
+    else if (p->state == SLEEPING)
+      sleeping++;
+    else if (p->state == RUNNABLE)
+      runnable++;
+    else if (p->state == RUNNING)
+      running++;
+    else if (p->state == ZOMBIE)
+      zombie++;
+    release(&p->lock);
+  }
+
+  printk("Process Statistics:\n");
+  printk("UNUSED   : %d\n", unused);
+  printk("USED     : %d\n", used);
+  printk("SLEEPING : %d\n", sleeping);
+  printk("RUNNABLE : %d\n", runnable);
+  printk("RUNNING  : %d\n", running);
+  printk("ZOMBIE   : %d\n", zombie);
+  printk("Total    : %d / %d\n", NPROC - unused, NPROC);
 }
