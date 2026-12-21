@@ -702,7 +702,7 @@ procdump(void)
   }
 }
 
-// ================= MEMBER 1: procinfo =================
+// ==================================
 
 int
 procinfo(int pid)
@@ -737,14 +737,12 @@ procinfo(int pid)
   return -1;
 }
 
-// ================= MEMBER 2: procfilter =================
-// Names of the process states, in the same order as enum procstate.
+// ==================================
+
 static char *pms_states[] = {
   "UNUSED", "USED", "SLEEPING", "RUNNABLE", "RUNNING", "ZOMBIE"
 };
 
-// Print every process that is in the given state.
-// Returns how many were found, or -1 if the state is not valid.
 int
 procfilter(int state)
 {
@@ -774,9 +772,8 @@ procfilter(int state)
 }
 
 
-// ================= MEMBER 2: proccount =================
-// Count every process slot that is not UNUSED.
-// Returns the count; it does not print anything.
+// ==================================
+
 int
 proccount(void)
 {
@@ -794,7 +791,7 @@ proccount(void)
 }
 
 
-// ================= MEMBER 3: procstat =================
+// ==================================
 void
 procstat(void)
 {
