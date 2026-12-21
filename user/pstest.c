@@ -4,47 +4,42 @@
 int
 main(int argc, char *argv[])
 {
-  int pid;
-
-  printf("=== Testing pscount ===\n");
-  printf("Total allocated processes: %d\n\n", pscount());
-
-  printf("=== Testing psstat ===\n");
-  psstat();
-  printf("\n");
-
-  printf("=== Testing psinfo (PID 1) ===\n");
-  if (psinfo(1) < 0)
-    printf("Error: Process not found.\n");
-  printf("\n");
-
-  printf("=== Testing psfilter (SLEEPING = 2) ===\n");
-  int c = psfilter(2);
-  if (c < 0)
-    printf("Error: Invalid process state.\n");
-  else
-    printf("Total matching processes: %d\n", c);
-  printf("\n");
-
-  printf("=== Testing with a forked child ===\n");
-  pid = fork();
-  if (pid < 0) {
-    printf("fork failed\n");
+  if (argc != 2) {
+    printf("Usage: pstest <1-5>\n");
     exit(1);
   }
-  if (pid == 0) {
-    sleep(20);
-    exit(0);
-  } else {
-    sleep(5);
-    printf("Child PID: %d\n", pid);
-    psinfo(pid);
-    printf("\nStats while child is sleeping:\n");
-    psstat();
-    wait(0);
-    printf("\nStats after child exited:\n");
-    psstat();
+
+  if (strlen(argv[1]) != 1 || argv[1][0] < '1' || argv[1][0] > '5') {
+    printf("Error: Number of children must be between 1 and 5.\n");
+    exit(1);
   }
 
-  exit(0);
+  int n = argv[1][0] - '0';
+  int created = 0;
+
+  printf("Creating %d child processes...\n", n);
+
+  for (int i = 0; i < n; i++) {
+    int pid = fork();
+    if (pid < 0) {
+      printf("Error: fork failed.\n");
+      break;
+    }
+    if (pid == 0) {
+      printf("Child created. PID: %d\n", getpid());
+      sleep(200);
+      exit(0);
+    }
+    created++;
+  }
+
+  for (int i = 0; i < created; i++) {
+    wait(0);
+  }
+
+  if (created == n) {
+    printf("All child processes have terminated.\n");
+    exit(0);
+  }
+  exit(1);
 }

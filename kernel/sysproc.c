@@ -128,26 +128,22 @@ sys_sleep(void)
   uint ticks0;
 
   argint(0, &n);
-  if(n <= 0)
+  if (n <= 0)
     return 0;
 
   acquire(&tickslock);
   ticks0 = ticks;
-  release(&tickslock);
-
-  while(1){
-    if(killed(myproc()))
-      return -1;
-    acquire(&tickslock);
-    if(ticks - ticks0 >= (uint)n){
+  while (ticks - ticks0 < (uint)n) {
+    if (killed(myproc())) {
       release(&tickslock);
-      break;
+      return -1;
     }
-    release(&tickslock);
-    yield();
+    sleep(&ticks, &tickslock);
   }
+  release(&tickslock);
   return 0;
 }
+
 
 extern int procinfo(int);
 extern int procfilter(int);
@@ -182,4 +178,3 @@ sys_psstat(void)
   procstat();
   return 0;
 }
-

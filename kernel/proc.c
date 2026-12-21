@@ -795,13 +795,14 @@ proccount(void)
 void
 procstat(void)
 {
-   struct proc *p;
+  struct proc *p;
   int unused = 0;
   int used = 0;
   int sleeping = 0;
   int runnable = 0;
   int running = 0;
   int zombie = 0;
+  int allocated;
 
   for (p = proc; p < &proc[NPROC]; p++) {
     acquire(&p->lock);
@@ -820,12 +821,16 @@ procstat(void)
     release(&p->lock);
   }
 
-  printk("Process Statistics:\n");
-  printk("UNUSED   : %d\n", unused);
+  allocated = used + sleeping + runnable + running + zombie;
+
+  printk("Process Table Statistics\n");
+  printk("Total Process Slots: %d\n", NPROC);
+  printk("Allocated Processes: %d\n", allocated);
   printk("USED     : %d\n", used);
   printk("SLEEPING : %d\n", sleeping);
   printk("RUNNABLE : %d\n", runnable);
   printk("RUNNING  : %d\n", running);
   printk("ZOMBIE   : %d\n", zombie);
-  printk("Total    : %d / %d\n", NPROC - unused, NPROC);
+  printk("UNUSED   : %d\n", unused);
 }
+

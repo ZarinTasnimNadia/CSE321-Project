@@ -8,6 +8,12 @@ main(int argc, char *argv[])
     printf("Usage: psinfo <pid>\n");
     exit(1);
   }
+  
+  if (strlen(argv[1]) > 9) {
+    printf("Error: Invalid PID.\n");
+    exit(1);
+  }
+
 
   for (int i = 0; argv[1][i] != '\0'; i++) {
     if (argv[1][i] < '0' || argv[1][i] > '9') {
